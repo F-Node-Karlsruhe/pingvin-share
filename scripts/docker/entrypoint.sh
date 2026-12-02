@@ -18,8 +18,8 @@ fi
 # Run the frontend server
 PORT=3333 HOSTNAME=0.0.0.0 node frontend/server.js &
 
-# Run the backend server
-cd backend && npm run prod
+# Run the backend server. npm is not installed in the runtime image.
+cd backend && ./node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/prisma db seed && node dist/src/main
 
 # Wait for all processes to finish
 wait -n
