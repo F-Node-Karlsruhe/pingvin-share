@@ -18,8 +18,11 @@ fi
 # Run the frontend server
 PORT=3333 HOSTNAME=0.0.0.0 node frontend/server.js &
 
-# Run the backend server. npm is not installed in the runtime image.
-cd backend && ./node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/prisma db seed && node dist/src/main
+# npm is not installed in the runtime image. Prisma's seed runs `ts-node`,
+# which only resolves when node_modules/.bin is on PATH (what `npm run` used to add).
+cd backend
+export PATH="/opt/app/backend/node_modules/.bin:$PATH"
+prisma migrate deploy && prisma db seed && node dist/src/main
 
 # Wait for all processes to finish
 wait -n
